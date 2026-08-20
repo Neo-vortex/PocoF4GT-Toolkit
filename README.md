@@ -15,20 +15,43 @@ No system-app privileges, custom ROM, kernel rebuild, or vendor modifications ar
 
 <table>
 <tr>
-<td align="center">
-<img width="260" src="https://github.com/user-attachments/assets/df7c6f85-5587-467e-aa63-0dca5c6c6bc2" />
-<br/>
-<b>Screenshot 1</b>
+<td align="center" width="50%">
+
+<img src="https://github.com/user-attachments/assets/df7c6f85-5587-467e-aa63-0dca5c6c6bc2" width="280">
+
+<br>
+
+<b>App Overview</b>
+
 </td>
-<td align="center">
-<img width="260" src="https://github.com/user-attachments/assets/33813f33-2f7f-460f-bc8a-fe53fa57f9db" />
-<br/>
-<b>Screenshot 2</b>
+<td align="center" width="50%">
+
+<img src="https://github.com/user-attachments/assets/33813f33-2f7f-460f-bc8a-fe53fa57f9db" width="280">
+
+<br>
+
+<b>LED Configuration</b>
+
 </td>
-<td align="center">
-<img width="260" src="https://github.com/user-attachments/assets/b8d556f0-700f-4240-acc2-95412ca44c8a" />
-<br/>
-<b>Screenshot 3</b><img width="540" height="1200" alt="Screenshot_20260820-160921_F4 GT Toolkit" src="https://github.com/user-attachments/assets/633b8cdf-b244-40f9-8774-e34299158a99" />
+</tr>
+
+<tr>
+<td align="center" width="50%">
+
+<img src="https://github.com/user-attachments/assets/b8d556f0-700f-4240-acc2-95412ca44c8a" width="280">
+
+<br>
+
+<b>LED Effects</b>
+
+</td>
+<td align="center" width="50%">
+
+<img src="https://github.com/user-attachments/assets/633b8cdf-b244-40f9-8774-e34299158a99" width="280">
+
+<br>
+
+<b>3D LED Preview</b>
 
 </td>
 </tr>
@@ -38,20 +61,44 @@ No system-app privileges, custom ROM, kernel rebuild, or vendor modifications ar
 
 <table>
 <tr>
-<td align="center">
-<img width="260" src="https://github.com/user-attachments/assets/07a692a1-7444-4e38-b9e7-eaea7b47f61f" />
-<br/>
-<b>Screenshot 4</b>
+<td align="center" width="50%">
+
+<img src="https://github.com/user-attachments/assets/07a692a1-7444-4e38-b9e7-eaea7b47f61f" width="280">
+
+<br>
+
+<b>LED Effects</b>
+
 </td>
-<td align="center">
-<img width="260" src="https://github.com/user-attachments/assets/aeda60bc-a96c-400b-87d9-6537eb22349a" />
-<br/>
-<b>Screenshot 5</b>
+<td align="center" width="50%">
+
+<img src="https://github.com/user-attachments/assets/aeda60bc-a96c-400b-87d9-6537eb22349a" width="280">
+
+<br>
+
+<b>LED Settings</b>
+
 </td>
-<td align="center">
-<img width="260" src="https://github.com/user-attachments/assets/e382240f-1884-4363-b7e3-4e7266edbec0" />
-<br/>
-<b>Screenshot 6</b>
+</tr>
+
+<tr>
+<td align="center" width="50%">
+
+<img src="https://github.com/user-attachments/assets/e382240f-1884-4363-b7e3-4e7266edbec0" width="280">
+
+<br>
+
+<b>Charging & Battery Effects</b>
+
+</td>
+<td align="center" width="50%">
+
+<img src="https://github.com/user-attachments/assets/633b8cdf-b244-40f9-8774-e34299158a99" width="280">
+
+<br>
+
+<b>Live Hardware Preview</b>
+
 </td>
 </tr>
 </table>
@@ -60,29 +107,36 @@ No system-app privileges, custom ROM, kernel rebuild, or vendor modifications ar
 
 <table>
 <tr>
-<td align="center">
-<img width="260" src="https://github.com/user-attachments/assets/59de308f-397f-4ed3-adaa-e790e6bd4a36" />
+<td align="center" width="50%">
 
-<br/>
-<b>Screenshot 7</b>
+<img src="https://github.com/user-attachments/assets/59de308f-397f-4ed3-adaa-e790e6bd4a36" width="280">
+
+<br>
+
+<b>Trigger Configuration</b>
+
 </td>
-<td align="center">
-<img width="260" src="https://github.com/user-attachments/assets/f21152cc-dbf4-49e2-9790-2f2ddb88a51b" />
-<br/>
-<b>Screenshot 8</b>
+<td align="center" width="50%">
+
+<img src="https://github.com/user-attachments/assets/f21152cc-dbf4-49e2-9790-2f2ddb88a51b" width="280">
+
+<br>
+
+<b>Trigger Actions</b>
+
 </td>
 </tr>
 </table>
 
 ---
 
-## 1. What This Is
+# 1. What This Is
 
 F4 GT Toolkit exposes low-level hardware functionality from the POCO F4 GT through a Flutter application and two root-powered shell daemons.
 
-### Features
+## Features
 
-#### LED
+### LED
 
 * Drives the `aw22xxx_led` kernel driver directly over sysfs.
 * Does not require a HAL, vendor service, or Magisk module at runtime.
@@ -110,7 +164,7 @@ F4 GT Toolkit exposes low-level hardware functionality from the POCO F4 GT throu
 * Default polling interval is 2 seconds.
 * Can restart automatically after reboot.
 
-#### Triggers
+### Triggers
 
 * Maps the two physical shoulder buttons to Android on-screen taps.
 * Allows games that do not natively support POCO hardware triggers to use them.
@@ -138,13 +192,13 @@ F4 GT Toolkit exposes low-level hardware functionality from the POCO F4 GT throu
 
 ---
 
-## 2. Requirements
+# 2. Requirements
 
 > **Important:** This is not a generic Android application.
 
 The application communicates with hardware through exact sysfs and evdev paths. These paths are specific to the POCO F4 GT and compatible devices.
 
-### Supported Hardware
+## Supported Hardware
 
 You need a **POCO F4 GT (`ingres`)**, or another device shipping the exact same drivers:
 
@@ -164,7 +218,7 @@ If those interfaces do not exist on the device, the application has nothing to a
 
 The daemons check for the required hardware during startup and report an error status instead of crashing.
 
-### Root
+## Root
 
 The device must have a working `su` binary.
 
@@ -178,7 +232,7 @@ su -c
 
 for privileged operations.
 
-### Android Environment
+## Android Environment
 
 The bundled scripts assume a reasonably standard AOSP-derived Android environment containing:
 
@@ -192,7 +246,7 @@ dumpsys
 
 These are expected to be available on standard AOSP derivatives.
 
-### Root Permission
+## Root Permission
 
 Root access must be granted specifically to the application.
 
@@ -214,7 +268,7 @@ are accessed through `su -c`.
 
 ---
 
-## 3. Architecture
+# 3. Architecture
 
 The application deliberately avoids a native Android background service, JNI layer, or custom HAL.
 
@@ -262,7 +316,7 @@ Each daemon:
 
 The Flutter application periodically reads those files to display the real daemon state.
 
-### Why Shell?
+## Why Shell?
 
 This approach has several advantages:
 
@@ -430,17 +484,17 @@ The driver modifies specific offsets in the firmware data using the supplied `rg
 
 Whether this actually changes the result depends on whether the selected firmware effect contains usable data at those offsets.
 
-### Effect Compatibility
+## Effect Compatibility
 
 | Effect         | Reads `rgb` | Reads `frq` | Notes                             |
-| -------------- | ----------- | ----------- | --------------------------------- |
-| 1 · Solid      | Yes         | No          | Baked colour is white             |
-| 2 · Breathe    | Yes         | Yes         | Only effect with real `frq` bytes |
-| 3 · Collision  | Yes         | No          | Baked black                       |
-| 4 · Skyline    | Yes         | No          | Baked black                       |
-| 5 · Flower     | Yes         | No          | Baked black                       |
-| 6/7 · Music    | No          | No          | Fixed colour                      |
-| 8–18 · Presets | No          | No          | Colours are baked into firmware   |
+| -------------- | ----------: | ----------: | --------------------------------- |
+| 1 · Solid      |         Yes |          No | Baked colour is white             |
+| 2 · Breathe    |         Yes |         Yes | Only effect with real `frq` bytes |
+| 3 · Collision  |         Yes |          No | Baked black                       |
+| 4 · Skyline    |         Yes |          No | Baked black                       |
+| 5 · Flower     |         Yes |          No | Baked black                       |
+| 6/7 · Music    |          No |          No | Fixed colour                      |
+| 8–18 · Presets |          No |          No | Colours are baked into firmware   |
 
 For custom colour mode, the application:
 
@@ -1439,25 +1493,25 @@ If you are not modifying the source code, using the prebuilt release artifact is
 
 Because the daemons are plain shell scripts, they can be inspected directly on the device.
 
-LED daemon:
+### LED Daemon
 
 ```sh
 su -c 'cat /data/local/tmp/f4gt_led/daemon.sh'
 ```
 
-LED log:
+### LED Log
 
 ```sh
 su -c 'cat /data/local/tmp/f4gt_led/daemon.log'
 ```
 
-Trigger daemon:
+### Trigger Daemon
 
 ```sh
 su -c 'cat /data/local/tmp/f4gt_triggers/daemon.sh'
 ```
 
-Trigger log:
+### Trigger Log
 
 ```sh
 su -c 'cat /data/local/tmp/f4gt_triggers/daemon.log'
@@ -1487,7 +1541,7 @@ Magisk/KernelSU behaviour
 
 The most important discoveries were:
 
-### LED
+## LED
 
 * The AW22xxx controller is firmware-driven.
 * `rgb` is a substitution table rather than a direct RGB register.
@@ -1497,7 +1551,7 @@ The most important discoveries were:
 * Brightness writes can reset task selection.
 * `imax` is an index rather than a raw current value.
 
-### Triggers
+## Triggers
 
 * The shoulder buttons are exposed as `KEY_F1` and `KEY_F2`.
 * The stock Xiaomi daemon uses a privileged Binder interface.
@@ -1511,7 +1565,7 @@ The most important discoveries were:
 
 # 17. Known Limitations
 
-### Hardware Compatibility
+## Hardware Compatibility
 
 The application is tightly coupled to:
 
@@ -1530,17 +1584,17 @@ interfaces.
 
 It is not intended to be a universal RGB or gaming-trigger application.
 
-### Root Required
+## Root Required
 
 There is no non-root fallback.
 
-### Arbitrary Macro Replay
+## Arbitrary Macro Replay
 
 Recorded macro replay is currently disabled.
 
 Recording infrastructure exists, but raw event replay requires additional verification on real-world devices.
 
-### Firmware Effects
+## Firmware Effects
 
 The available LED effects are constrained by the firmware shipped with the device.
 
@@ -1588,6 +1642,6 @@ The availability of these sources made it possible to reproduce the hardware beh
 
 ---
 
-## License
+# License
 
 See the repository's license file for licensing information.
