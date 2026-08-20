@@ -28,7 +28,8 @@ No system-app privileges, custom ROM, kernel rebuild, or vendor modifications ar
 <td align="center">
 <img width="260" src="https://github.com/user-attachments/assets/b8d556f0-700f-4240-acc2-95412ca44c8a" />
 <br/>
-<b>Screenshot 3</b>
+<b>Screenshot 3</b><img width="540" height="1200" alt="Screenshot_20260820-160921_F4 GT Toolkit" src="https://github.com/user-attachments/assets/633b8cdf-b244-40f9-8774-e34299158a99" />
+
 </td>
 </tr>
 </table>
@@ -61,6 +62,9 @@ No system-app privileges, custom ROM, kernel rebuild, or vendor modifications ar
 <tr>
 <td align="center">
 <img width="260" src="https://github.com/user-attachments/assets/59de308f-397f-4ed3-adaa-e790e6bd4a36" />
+
+ <img width="540" height="1200" alt="Screenshot_20260820-160921_F4 GT Toolkit" src="https://github.com/user-attachments/assets/efd7d596-4511-47e2-8c31-e0297dcbaed5" />
+
 <br/>
 <b>Screenshot 7</b>
 </td>
