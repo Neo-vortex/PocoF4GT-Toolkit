@@ -13,6 +13,18 @@ that took real trial-and-error (and a fair amount of `adb shell` archaeology)
 to pin down. If you just want to install it, grab the latest APK from
 Releases and skip to [Building & installing](#building--installing).
 
+
+
+
+<img width="540" height="1200" alt="Screenshot_20260820-160931_F4 GT Toolkit" src="https://github.com/user-attachments/assets/df7c6f85-5587-467e-aa63-0dca5c6c6bc2" />
+<img width="540" height="1200" alt="Screenshot_20260820-160915_F4 GT Toolkit (1)" src="https://github.com/user-attachments/assets/33813f33-2f7f-460f-bc8a-fe53fa57f9db" />
+<img width="540" height="1200" alt="Screenshot_20260820-160915_F4 GT Toolkit" src="https://github.com/user-attachments/assets/b8d556f0-700f-4240-acc2-95412ca44c8a" />
+<img width="540" height="1200" alt="Screenshot_20260820-160911_F4 GT Toolkit" src="https://github.com/user-attachments/assets/07a692a1-7444-4e38-b9e7-eaea7b47f61f" />
+<img width="540" height="1200" alt="Screenshot_20260820-160900_F4 GT Toolkit" src="https://github.com/user-attachments/assets/aeda60bc-a96c-400b-87d9-6537eb22349a" />
+<img width="540" height="1200" alt="Screenshot_20260820-160856_F4 GT Toolkit (1)" src="https://github.com/user-attachments/assets/e382240f-1884-4363-b7e3-4e7266edbec0" />
+<img width="540" height="1200" alt="Screenshot_20260820-160856_F4 GT Toolkit" src="https://github.com/user-attachments/assets/59de308f-397f-4ed3-adaa-e790e6bd4a36" />
+<img width="540" height="1200" alt="final1" src="https://github.com/user-attachments/assets/f21152cc-dbf4-49e2-9790-2f2ddb88a51b" />
+
 ---
 
 ## 1. What this is, and what it needs
