@@ -1,3 +1,4 @@
+import 'package:f4gt_toolkit/data/models/trigger_action.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:f4gt_toolkit/core/led/led_script_builder.dart';
@@ -149,48 +150,146 @@ void main() {
       const profile = TriggerProfile.defaults;
       final decoded = TriggerProfile.decode(profile.encode());
       expect(decoded, profile);
+      expect(decoded.left.direct.type, TriggerActionType.hold);
+      expect(decoded.left.direct.x, 950);
+      expect(decoded.right.direct.y, 1850);
     });
 
-    test('preserves edited values through JSON', () {
+    test('preserves edited values through JSON, including a macro', () {
       const profile = TriggerProfile(
-        leftEnabled: false,
-        leftX: 123,
-        leftY: 456,
-        rightX: 789,
-        rightY: 1011,
+        left: TriggerSideConfig(
+          enabled: false,
+          mode: TriggerSideMode.gestures,
+          onTap: TriggerAction(type: TriggerActionType.lock),
+          onLongPress: TriggerAction(type: TriggerActionType.screenshot),
+          onDoublePress: TriggerAction(
+            type: TriggerActionType.macro,
+            macro: [
+              MacroEvent(tMs: 0, type: '0003', code: '0035', value: '000001a4'),
+              MacroEvent(tMs: 16, type: '0000', code: '0000', value: '00000000'),
+            ],
+          ),
+        ),
+        right: TriggerSideConfig(
+          direct: TriggerAction(
+            type: TriggerActionType.launchApp,
+            packageName: 'com.example.app',
+            appLabel: 'Example',
+          ),
+        ),
         startOnBoot: false,
       );
       final decoded = TriggerProfile.decode(profile.encode());
       expect(decoded, profile);
+      expect(decoded.left.onDoublePress.macro.length, 2);
+      expect(decoded.right.direct.packageName, 'com.example.app');
     });
   });
 
   group('TriggerScriptBuilder', () {
-    test('watches xm_gamekey and injects motion events at both coordinates',
+    test('direct-mode hold fires motionevent DOWN/UP at the configured point',
         () {
       const profile = TriggerProfile(
-        leftX: 900,
-        leftY: 600,
-        rightX: 900,
-        rightY: 1900,
+        left: TriggerSideConfig(
+          direct: TriggerAction(type: TriggerActionType.hold, x: 900, y: 600),
+        ),
+        right: TriggerSideConfig(
+          direct: TriggerAction(type: TriggerActionType.hold, x: 900, y: 1900),
+        ),
       );
       final script = const TriggerScriptBuilder().build(profile);
 
       expect(script, contains('xm_gamekey'));
-      expect(script, contains('LEFT_X=900'));
-      expect(script, contains('LEFT_Y=600'));
-      expect(script, contains('RIGHT_X=900'));
-      expect(script, contains('RIGHT_Y=1900'));
       expect(script, contains('KEY_F1'));
       expect(script, contains('KEY_F2'));
-      expect(script, contains('input motionevent DOWN'));
-      expect(script, contains('input motionevent UP'));
+      expect(script, contains('input motionevent DOWN 900 600'));
+      expect(script, contains('input motionevent UP 900 600'));
+      expect(script, contains('input motionevent DOWN 900 1900'));
+      expect(script, contains('input motionevent UP 900 1900'));
+      expect(script, contains('LEFT_MODE=direct'));
     });
 
     test('disabled trigger is not fired', () {
-      const profile = TriggerProfile(leftEnabled: false);
+      const profile = TriggerProfile(
+        left: TriggerSideConfig(enabled: false),
+      );
       final script = const TriggerScriptBuilder().build(profile);
       expect(script, contains('LEFT_ENABLED=0'));
+    });
+
+    test('gestures mode classifies tap vs long-press vs double-press', () {
+      const profile = TriggerProfile(
+        left: TriggerSideConfig(
+          mode: TriggerSideMode.gestures,
+          onTap: TriggerAction(type: TriggerActionType.lock),
+          onLongPress: TriggerAction(type: TriggerActionType.screenshot),
+          onDoublePress: TriggerAction(type: TriggerActionType.home),
+        ),
+      );
+      final script = const TriggerScriptBuilder().build(profile);
+
+      expect(script, contains('LEFT_MODE=gestures'));
+      // Tap only fires after the double-press window passes, so a second
+      // press within it can still upgrade it to a double-press instead.
+      expect(script, contains('DOUBLE_WINDOW_S=0.28'));
+      expect(script, contains('run_left_tap() {\n    input keyevent 26'));
+      expect(script,
+          contains('run_left_long() {\n    mkdir -p /sdcard/Pictures/Screenshots'));
+      expect(script, contains('run_left_double() {\n    input keyevent 3'));
+    });
+
+    test('a stationary macro reconstructs a tap via input tap, not sendevent', () {
+      // BTN_TOUCH arrives before that frame's position update, matching
+      // the real "fts" panel's event order.
+      const profile = TriggerProfile(
+        left: TriggerSideConfig(
+          direct: TriggerAction(
+            type: TriggerActionType.macro,
+            macro: [
+              MacroEvent(tMs: 0, type: '0001', code: '014a', value: '00000001'),
+              MacroEvent(tMs: 0, type: '0003', code: '0035', value: '000001a4'),
+              MacroEvent(tMs: 0, type: '0003', code: '0036', value: '00000fa0'),
+              MacroEvent(tMs: 0, type: '0000', code: '0000', value: '00000000'),
+              MacroEvent(tMs: 90, type: '0001', code: '014a', value: '00000000'),
+              MacroEvent(tMs: 90, type: '0000', code: '0000', value: '00000000'),
+            ],
+          ),
+        ),
+      );
+      final script = const TriggerScriptBuilder().build(profile);
+
+      // Raw (420, 4000) on the panel's 10799x23999 range maps to screen
+      // pixel (42, 400) on this phone's 1080x2400 display.
+      expect(script, contains('input tap 42 400'));
+      expect(script, isNot(contains('sendevent')));
+      expect(script, isNot(contains('find_touch_device')));
+      expect(script, isNot(contains('TOUCH_DEV')));
+    });
+
+    test('a moving macro reconstructs a swipe, and gaps between strokes '
+        'still sleep', () {
+      const profile = TriggerProfile(
+        left: TriggerSideConfig(
+          direct: TriggerAction(
+            type: TriggerActionType.macro,
+            macro: [
+              MacroEvent(tMs: 0, type: '0001', code: '014a', value: '00000001'),
+              MacroEvent(tMs: 0, type: '0003', code: '0035', value: '00000064'),
+              MacroEvent(tMs: 0, type: '0003', code: '0036', value: '00000064'),
+              MacroEvent(tMs: 0, type: '0000', code: '0000', value: '00000000'),
+              MacroEvent(tMs: 150, type: '0003', code: '0035', value: '000012c0'),
+              MacroEvent(tMs: 150, type: '0003', code: '0036', value: '000012c0'),
+              MacroEvent(tMs: 150, type: '0000', code: '0000', value: '00000000'),
+              MacroEvent(tMs: 150, type: '0001', code: '014a', value: '00000000'),
+              MacroEvent(tMs: 150, type: '0000', code: '0000', value: '00000000'),
+            ],
+          ),
+        ),
+      );
+      final script = const TriggerScriptBuilder().build(profile);
+
+      expect(script, contains('input swipe 10 10 480 480 150'));
+      expect(script, isNot(contains('sendevent')));
     });
   });
 }

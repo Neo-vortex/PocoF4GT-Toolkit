@@ -10,7 +10,7 @@ import '../../../bloc/root_access/root_access_event.dart';
 import '../../../bloc/root_access/root_access_state.dart';
 import '../../../core/led/aw22xxx_effects.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../shared/app_bar_title.dart';
+import '../../../core/theme/design_tokens.dart';
 import '../../shared/section_header.dart';
 import '../../shared/status_chip.dart';
 import 'widgets/settings_tile.dart';
@@ -20,18 +20,28 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return CustomScrollView(
       slivers: [
-        const SliverAppBar(
-          pinned: false,
-          floating: true,
-          title: AppBarTitle(
-            title: 'Settings',
-            subtitle: 'Timing, persistence & danger zone',
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(
+              Spacing.xxl, Spacing.xl, Spacing.xxl, 0),
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Settings',
+                    style: Theme.of(context).textTheme.displaySmall),
+                const SizedBox(height: 2),
+                Text('Timing, hardware limits & persistence',
+                    style: TextStyle(color: c.textMuted, fontSize: 13)),
+              ],
+            ),
           ),
         ),
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 120),
+          padding: const EdgeInsets.fromLTRB(
+              Spacing.xxl, Spacing.xl, Spacing.xxl, 120),
           sliver: SliverList(
             delegate: SliverChildListDelegate([
               const SectionHeader(title: 'Root access'),
@@ -295,8 +305,6 @@ class SettingsScreen extends StatelessWidget {
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppColors.surfaceRaised,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text('Reset to defaults?'),
         content: const Text(
           'This overwrites all customized effects, colours and timing with '

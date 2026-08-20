@@ -61,7 +61,7 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
     final physical = Offset(_logicalPos.dx * dpr, _logicalPos.dy * dpr);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       body: Stack(
         children: [
           Positioned.fill(
@@ -70,7 +70,7 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
               onTapDown: (d) => setState(() => _logicalPos = d.localPosition),
               onPanUpdate: (d) => setState(() => _logicalPos = d.localPosition),
               child: CustomPaint(
-                painter: _GridPainter(),
+                painter: _GridPainter(context.colors.border),
                 child: const SizedBox.expand(),
               ),
             ),
@@ -117,9 +117,8 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
                     padding: const EdgeInsets.symmetric(
                         horizontal: 16, vertical: 12),
                     decoration: BoxDecoration(
-                      color: AppColors.surfaceRaised.withValues(alpha: 0.92),
+                      color: context.colors.surfaceRaised.withValues(alpha: 0.92),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: AppColors.border),
                     ),
                     child: Row(
                       children: [
@@ -193,10 +192,13 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
 }
 
 class _GridPainter extends CustomPainter {
+  final Color lineColor;
+  _GridPainter(this.lineColor);
+
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = AppColors.border.withValues(alpha: 0.5)
+      ..color = lineColor.withValues(alpha: 0.5)
       ..strokeWidth = 1;
     const step = 48.0;
     for (double x = 0; x < size.width; x += step) {

@@ -29,14 +29,15 @@ class TriggerBloc extends Bloc<TriggerEvent, TriggerState> {
     on<TriggerResetRequested>(
         (e, emit) => _applyProfile(emit, (_) => TriggerProfile.defaults));
 
-    on<TriggerLeftEnabledChanged>((e, emit) =>
-        _applyProfile(emit, (p) => p.copyWith(leftEnabled: e.value)));
-    on<TriggerLeftPositionChanged>((e, emit) => _applyProfile(
-        emit, (p) => p.copyWith(leftX: e.x, leftY: e.y)));
-    on<TriggerRightEnabledChanged>((e, emit) =>
-        _applyProfile(emit, (p) => p.copyWith(rightEnabled: e.value)));
-    on<TriggerRightPositionChanged>((e, emit) => _applyProfile(
-        emit, (p) => p.copyWith(rightX: e.x, rightY: e.y)));
+    on<TriggerSideEnabledChanged>((e, emit) => _applyProfile(
+        emit,
+        (p) => p.withSide(e.isLeft, (s) => s.copyWith(enabled: e.value))));
+    on<TriggerSideModeChanged>((e, emit) => _applyProfile(
+        emit, (p) => p.withSide(e.isLeft, (s) => s.copyWith(mode: e.mode))));
+    on<TriggerActionSet>((e, emit) => _applyProfile(
+        emit,
+        (p) => p.withSide(
+            e.isLeft, (s) => s.withAction(e.slot, e.action))));
     on<TriggerStartOnBootChanged>((e, emit) =>
         _applyProfile(emit, (p) => p.copyWith(startOnBoot: e.value)));
 
@@ -74,7 +75,8 @@ class TriggerBloc extends Bloc<TriggerEvent, TriggerState> {
     ));
     await _settingsRepository.saveTriggerProfile(updated);
     if (state.daemonPhase == TriggerDaemonPhase.running) {
-      await _triggerRepository.start(updated);
+      emit(state.copyWith(daemonPhase: TriggerDaemonPhase.starting));
+      await _startAndRefresh(emit, updated);
     }
   }
 
@@ -83,7 +85,20 @@ class TriggerBloc extends Bloc<TriggerEvent, TriggerState> {
     Emitter<TriggerState> emit,
   ) async {
     emit(state.copyWith(daemonPhase: TriggerDaemonPhase.starting));
-    final ok = await _triggerRepository.start(state.profile);
+    await _startAndRefresh(emit, state.profile);
+  }
+
+  /// Starts (or restarts, for a hot-reload after an edit) the daemon, then
+  /// polls real status rather than assuming the shell command's own exit
+  /// code tells the whole story — the daemon runs detached in the
+  /// background, so "the `start` command didn't fail" and "the daemon is
+  /// actually up and watching the right device" are genuinely different
+  /// things.
+  Future<void> _startAndRefresh(
+    Emitter<TriggerState> emit,
+    TriggerProfile profile,
+  ) async {
+    final ok = await _triggerRepository.start(profile);
     if (!ok) {
       emit(state.copyWith(
         daemonPhase: TriggerDaemonPhase.error,
@@ -108,11 +123,18 @@ class TriggerBloc extends Bloc<TriggerEvent, TriggerState> {
     Emitter<TriggerState> emit,
   ) async {
     emit(state.copyWith(daemonPhase: TriggerDaemonPhase.stopping));
-    await _triggerRepository.stop();
+    // [TriggerRepository.stop] checks the killed PID is actually gone
+    // before its own pidfile cleanup destroys the only record of what
+    // that PID was, so its result here is trustworthy — if the kill
+    // genuinely failed, say so instead of quietly claiming "stopped"
+    // while the daemon keeps firing in the background.
+    final ok = await _triggerRepository.stop();
     await _settingsRepository.setTriggerDaemonWasRunning(false);
     emit(state.copyWith(
-      daemonPhase: TriggerDaemonPhase.stopped,
+      daemonPhase: ok ? TriggerDaemonPhase.stopped : TriggerDaemonPhase.error,
       daemonStatus: TriggerDaemonStatus.stopped,
+      errorMessage:
+          ok ? null : 'Couldn\'t fully stop the trigger daemon — try again.',
     ));
   }
 

@@ -14,7 +14,9 @@ import 'bloc/root_access/root_access_state.dart';
 import 'bloc/trigger/trigger_bloc.dart';
 import 'bloc/trigger_test/trigger_test_cubit.dart';
 import 'core/theme/app_theme.dart';
+import 'data/repositories/app_list_repository.dart';
 import 'data/repositories/led_repository.dart';
+import 'data/repositories/macro_repository.dart';
 import 'data/repositories/settings_repository.dart';
 import 'data/repositories/trigger_repository.dart';
 import 'presentation/nav/app_shell.dart';
@@ -30,6 +32,8 @@ class F4GtToolkitApp extends StatelessWidget {
         RepositoryProvider(create: (_) => LedRepository()),
         RepositoryProvider(create: (_) => TriggerRepository()),
         RepositoryProvider(create: (_) => SettingsRepository()),
+        RepositoryProvider(create: (_) => const MacroRepository()),
+        RepositoryProvider(create: (_) => const AppListRepository()),
       ],
       child: MultiBlocProvider(
         providers: [
@@ -69,9 +73,9 @@ class F4GtToolkitApp extends StatelessWidget {
         child: MaterialApp(
           title: 'F4 GT Toolkit',
           debugShowCheckedModeBanner: false,
-          theme: AppTheme.dark,
+          theme: AppTheme.light,
           darkTheme: AppTheme.dark,
-          themeMode: ThemeMode.dark,
+          themeMode: ThemeMode.system,
           home: const _RootAwareShell(),
         ),
       ),

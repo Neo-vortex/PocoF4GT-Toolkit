@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/design_tokens.dart';
 
 class ColorSwatchGrid extends StatelessWidget {
   final Color current;
@@ -18,35 +19,37 @@ class ColorSwatchGrid extends StatelessWidget {
     Color(0xFF0066FF),
     Color(0xFFFFFFFF),
     Color(0xFFFFA500),
-    AppColors.neonViolet,
-    AppColors.neonCyan,
+    LedSpectrum.violet,
+    LedSpectrum.cyan,
     Color(0xFFFF00AA),
   ];
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Wrap(
-      spacing: 12,
-      runSpacing: 12,
-      children: _presets.map((c) {
-        final selected = c.toARGB32() == current.toARGB32();
+      spacing: Spacing.md,
+      runSpacing: Spacing.md,
+      children: _presets.map((swatch) {
+        final selected = swatch.toARGB32() == current.toARGB32();
         return GestureDetector(
-          onTap: () => onPicked(c),
+          onTap: () => onPicked(swatch),
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            width: 40,
-            height: 40,
+            duration: Motion.quick,
+            curve: Motion.spring,
+            width: 38,
+            height: 38,
             decoration: BoxDecoration(
-              color: c,
+              color: swatch,
               shape: BoxShape.circle,
               border: Border.all(
-                color: selected ? Colors.white : Colors.white24,
+                color: selected ? c.textPrimary : c.border,
                 width: selected ? 3 : 1,
               ),
               boxShadow: selected
                   ? [
                       BoxShadow(
-                        color: c.withValues(alpha: 0.6),
+                        color: swatch.withValues(alpha: 0.5),
                         blurRadius: 12,
                         spreadRadius: 1,
                       ),

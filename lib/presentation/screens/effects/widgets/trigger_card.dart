@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/design_tokens.dart';
 
-/// Shared shell for a single trigger's settings card: icon, title, an
-/// enable switch, and an animated body that collapses when disabled.
+/// Shared shell for a single trigger's settings section: icon, title, an
+/// enable switch, and an animated body that collapses when disabled. One
+/// flat surface, no border — the accent colour and spacing carry the
+/// hierarchy instead of an outline.
 class TriggerCard extends StatelessWidget {
   final IconData icon;
   final Color color;
@@ -30,16 +33,14 @@ class TriggerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 250),
-      curve: Curves.easeOut,
-      padding: const EdgeInsets.all(20),
+      duration: Motion.standard,
+      curve: Motion.standardCurve,
+      padding: const EdgeInsets.all(Spacing.xl),
       decoration: BoxDecoration(
-        color: AppColors.surfaceRaised,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: enabled ? color.withValues(alpha: 0.35) : AppColors.border,
-        ),
+        color: c.surfaceRaised,
+        borderRadius: BorderRadius.circular(Radii.lg),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -49,16 +50,16 @@ class TriggerCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: color.withValues(alpha: enabled ? 0.16 : 0.06),
-                  borderRadius: BorderRadius.circular(14),
+                  color: color.withValues(alpha: enabled ? 0.16 : 0.08),
+                  borderRadius: BorderRadius.circular(Radii.sm),
                 ),
                 child: Icon(
                   icon,
-                  color: enabled ? color : AppColors.textMuted,
+                  color: enabled ? color : c.textMuted,
                   size: 20,
                 ),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: Spacing.lg),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -67,10 +68,7 @@ class TriggerCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       description,
-                      style: const TextStyle(
-                        color: AppColors.textMuted,
-                        fontSize: 12.5,
-                      ),
+                      style: TextStyle(color: c.textMuted, fontSize: 12.5),
                     ),
                   ],
                 ),
@@ -79,16 +77,16 @@ class TriggerCard extends StatelessWidget {
             ],
           ),
           AnimatedSize(
-            duration: const Duration(milliseconds: 250),
-            curve: Curves.easeOut,
+            duration: Motion.standard,
+            curve: Motion.standardCurve,
             child: enabled
                 ? Column(
                     children: [
-                      const SizedBox(height: 12),
-                      const Divider(),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: Spacing.lg),
+                      Divider(color: c.border),
+                      const SizedBox(height: Spacing.sm),
                       body,
-                      const SizedBox(height: 4),
+                      const SizedBox(height: Spacing.xs),
                       Align(
                         alignment: Alignment.centerRight,
                         child: TextButton.icon(

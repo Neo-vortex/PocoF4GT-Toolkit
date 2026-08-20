@@ -72,8 +72,8 @@ class RootGateScreen extends StatelessWidget {
                             'read the trigger hardware directly. Grant it in '
                             'Magisk or KernelSU and try again.',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
+                    style: TextStyle(
+                      color: context.colors.textSecondary,
                       height: 1.5,
                     ),
                   ).animate().fadeIn(delay: 100.ms, duration: 400.ms),

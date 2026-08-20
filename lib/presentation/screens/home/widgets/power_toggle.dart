@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_colors.dart';
 
@@ -19,10 +20,17 @@ class PowerToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = on ? AppColors.neonGreen : AppColors.textMuted;
+    final c = context.colors;
+    final onColor = c.success;
+    final color = on ? onColor : c.textMuted;
 
     return GestureDetector(
-      onTap: busy ? null : () => onChanged(!on),
+      onTap: busy
+          ? null
+          : () {
+              HapticFeedback.mediumImpact();
+              onChanged(!on);
+            },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 280),
         curve: Curves.easeOutCubic,
@@ -31,10 +39,7 @@ class PowerToggle extends StatelessWidget {
         padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(999),
-          color: on
-              ? AppColors.neonGreen.withValues(alpha: 0.18)
-              : AppColors.surfaceHighlight,
-          border: Border.all(color: color.withValues(alpha: on ? 0.5 : 0.3)),
+          color: on ? onColor.withValues(alpha: 0.18) : c.surfaceHighlight,
         ),
         child: AnimatedAlign(
           duration: const Duration(milliseconds: 280),
@@ -46,11 +51,11 @@ class PowerToggle extends StatelessWidget {
             height: 32,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: busy ? AppColors.textMuted : color,
+              color: busy ? c.textMuted : color,
               boxShadow: on
                   ? [
                       BoxShadow(
-                        color: color.withValues(alpha: 0.6),
+                        color: color.withValues(alpha: 0.55),
                         blurRadius: 10,
                         spreadRadius: 1,
                       ),
@@ -68,7 +73,7 @@ class PowerToggle extends StatelessWidget {
                 : Icon(
                     Icons.power_settings_new_rounded,
                     size: 18,
-                    color: on ? Colors.black : AppColors.background,
+                    color: on ? Colors.black : c.background,
                   ),
           ),
         ),

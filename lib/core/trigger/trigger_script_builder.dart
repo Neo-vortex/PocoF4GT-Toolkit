@@ -1,13 +1,27 @@
 import '../../data/models/trigger_profile.dart';
+import 'action_shell.dart';
 import 'trigger_paths.dart';
 
 /// Builds the POSIX shell daemon that watches the F4 GT's `xm_gamekey`
-/// kernel input device (the same one `gamekeyd` reads — see
-/// [TriggerProfile]'s doc comment for why this reimplements it instead of
-/// calling into gamekeyd directly) and fires synthetic touches at
-/// configured screen coordinates whenever a shoulder trigger is pressed.
+/// kernel input device and fires whatever each trigger is configured to
+/// do. See [TriggerProfile]'s doc comment for why this reimplements
+/// `gamekeyd` instead of calling into it.
+///
+/// Each side is either:
+/// - Direct mode: its one action fires the instant the button moves —
+///   [TriggerActionType.hold] gets a real DOWN-on-press/UP-on-release
+///   touch, everything else fires once on press.
+/// - Gestures mode: the press is classified as a tap, long-press or
+///   double-press and whichever action is bound to that slot fires. This
+///   can only happen once the button is released (a tap and the first
+///   half of a double-press look identical until then), so there's a
+///   short wait — [doubleWindowS] — before a lone tap actually fires, in
+///   case a second press turns it into a double-press instead.
 class TriggerScriptBuilder {
   const TriggerScriptBuilder();
+
+  static const int longPressMs = 450;
+  static const double doubleWindowS = 0.28;
 
   String build(TriggerProfile p) {
     return '''
@@ -17,14 +31,17 @@ class TriggerScriptBuilder {
 
 STATUSFILE="${TriggerPaths.statusFile}"
 PIDFILE="${TriggerPaths.pidFile}"
+STATEDIR="${TriggerPaths.baseDir}/state"
+mkdir -p "\$STATEDIR" 2>/dev/null
+rm -f "\$STATEDIR"/*.pending 2>/dev/null
 
-LEFT_ENABLED=${_b(p.leftEnabled)}
-LEFT_X=${p.leftX.round()}
-LEFT_Y=${p.leftY.round()}
+LEFT_ENABLED=${_b(p.left.enabled)}
+LEFT_MODE=${p.left.mode.name}
+RIGHT_ENABLED=${_b(p.right.enabled)}
+RIGHT_MODE=${p.right.mode.name}
 
-RIGHT_ENABLED=${_b(p.rightEnabled)}
-RIGHT_X=${p.rightX.round()}
-RIGHT_Y=${p.rightY.round()}
+LONG_PRESS_MS=$longPressMs
+DOUBLE_WINDOW_S=$doubleWindowS
 
 echo \$\$ > "\$PIDFILE" 2>/dev/null
 
@@ -42,44 +59,106 @@ if [ -z "\$DEV" ]; then
     printf 'TS=%s STATE=error MSG=xm_gamekey_not_found\\n' "\$(date '+%H:%M:%S')" > "\$STATUSFILE" 2>/dev/null
     exit 1
 fi
+now_ms() {
+    t=\$(date +%s%N)
+    echo \$(( t / 1000000 ))
+}
 
-printf 'TS=%s STATE=watching DEV=%s LAST=none\\n' "\$(date '+%H:%M:%S')" "\$DEV" > "\$STATUSFILE" 2>/dev/null
+status() {
+    printf 'TS=%s STATE=watching DEV=%s LAST=%s\\n' "\$(date '+%H:%M:%S')" "\$DEV" "\$1" > "\$STATUSFILE" 2>/dev/null
+}
 
-# getevent -l labels events as e.g. "EV_KEY  KEY_F1  DOWN" / "... UP".
-# KEY_F1 = left trigger (slot 0), KEY_F2 = right trigger (slot 1) in the
-# landscape gaming grip — see xm_gamekeys.c / gamekey/mod.rs upstream,
-# which call these "upper"/"lower" (their order in portrait).
-# `input motionevent DOWN/UP` (not `input tap`/`swipe`) is what lets us
-# hold a synthetic touch open for exactly as long as the physical trigger
-# is held, instead of a fixed pre-set duration.
+${_runners('left', p.left)}
+${_runners('right', p.right)}
+handle_down() {
+    echo "\$(now_ms)" > "\$STATEDIR/\$1.down_ts"
+    if [ "\$1" = "left" ] && [ "\$LEFT_MODE" = "direct" ]; then
+        run_left_direct_down
+        status left_down
+    elif [ "\$1" = "right" ] && [ "\$RIGHT_MODE" = "direct" ]; then
+        run_right_direct_down
+        status right_down
+    fi
+}
+
+# Gestures mode can only tell a tap from the start of a double-press once
+# the button comes back up, so classification (and the short wait for a
+# possible second press) all happens here, not in handle_down.
+handle_up() {
+    if [ "\$1" = "left" ] && [ "\$LEFT_MODE" = "direct" ]; then
+        run_left_direct_up
+        status left_up
+        return
+    fi
+    if [ "\$1" = "right" ] && [ "\$RIGHT_MODE" = "direct" ]; then
+        run_right_direct_up
+        status right_up
+        return
+    fi
+
+    down_ts=\$(cat "\$STATEDIR/\$1.down_ts" 2>/dev/null)
+    up_ts=\$(now_ms)
+    [ -z "\$down_ts" ] && down_ts="\$up_ts"
+    dur=\$(( up_ts - down_ts ))
+    gen=\$(( \$(cat "\$STATEDIR/\$1.gen" 2>/dev/null || echo 0) + 1 ))
+    echo "\$gen" > "\$STATEDIR/\$1.gen"
+
+    if [ "\$dur" -ge "\$LONG_PRESS_MS" ]; then
+        echo 0 > "\$STATEDIR/\$1.pending"
+        run_"\$1"_long
+        status "\$1"_long
+    else
+        pending=\$(cat "\$STATEDIR/\$1.pending" 2>/dev/null || echo 0)
+        if [ "\$pending" = "1" ]; then
+            echo 0 > "\$STATEDIR/\$1.pending"
+            run_"\$1"_double
+            status "\$1"_double
+        else
+            echo 1 > "\$STATEDIR/\$1.pending"
+            mygen="\$gen"
+            side="\$1"
+            ( sleep "\$DOUBLE_WINDOW_S"
+              curgen=\$(cat "\$STATEDIR/\$side.gen" 2>/dev/null || echo -1)
+              if [ "\$curgen" = "\$mygen" ]; then
+                  echo 0 > "\$STATEDIR/\$side.pending"
+                  run_"\$side"_tap
+                  printf 'TS=%s STATE=watching DEV=%s LAST=%s_tap\\n' "\$(date '+%H:%M:%S')" "\$DEV" "\$side" > "\$STATUSFILE" 2>/dev/null
+              fi
+            ) &
+        fi
+    fi
+}
+
+status none
+
 getevent -l "\$DEV" | while read -r line; do
     case "\$line" in
-        *KEY_F1*DOWN*)
-            if [ "\$LEFT_ENABLED" = "1" ]; then
-                input motionevent DOWN "\$LEFT_X" "\$LEFT_Y" 2>/dev/null
-                printf 'TS=%s STATE=watching DEV=%s LAST=left_down\\n' "\$(date '+%H:%M:%S')" "\$DEV" > "\$STATUSFILE" 2>/dev/null
-            fi
-            ;;
-        *KEY_F1*UP*)
-            if [ "\$LEFT_ENABLED" = "1" ]; then
-                input motionevent UP "\$LEFT_X" "\$LEFT_Y" 2>/dev/null
-                printf 'TS=%s STATE=watching DEV=%s LAST=left_up\\n' "\$(date '+%H:%M:%S')" "\$DEV" > "\$STATUSFILE" 2>/dev/null
-            fi
-            ;;
-        *KEY_F2*DOWN*)
-            if [ "\$RIGHT_ENABLED" = "1" ]; then
-                input motionevent DOWN "\$RIGHT_X" "\$RIGHT_Y" 2>/dev/null
-                printf 'TS=%s STATE=watching DEV=%s LAST=right_down\\n' "\$(date '+%H:%M:%S')" "\$DEV" > "\$STATUSFILE" 2>/dev/null
-            fi
-            ;;
-        *KEY_F2*UP*)
-            if [ "\$RIGHT_ENABLED" = "1" ]; then
-                input motionevent UP "\$RIGHT_X" "\$RIGHT_Y" 2>/dev/null
-                printf 'TS=%s STATE=watching DEV=%s LAST=right_up\\n' "\$(date '+%H:%M:%S')" "\$DEV" > "\$STATUSFILE" 2>/dev/null
-            fi
-            ;;
+        *KEY_F1*DOWN*) [ "\$LEFT_ENABLED" = "1" ] && handle_down left ;;
+        *KEY_F1*UP*)   [ "\$LEFT_ENABLED" = "1" ] && handle_up left ;;
+        *KEY_F2*DOWN*) [ "\$RIGHT_ENABLED" = "1" ] && handle_down right ;;
+        *KEY_F2*UP*)   [ "\$RIGHT_ENABLED" = "1" ] && handle_up right ;;
     esac
 done
+''';
+  }
+
+  String _runners(String side, TriggerSideConfig cfg) {
+    return '''
+run_${side}_direct_down() {
+    ${directDownActionShell(cfg.direct)}
+}
+run_${side}_direct_up() {
+    ${directUpActionShell(cfg.direct)}
+}
+run_${side}_tap() {
+    ${oneShotActionShell(cfg.onTap)}
+}
+run_${side}_long() {
+    ${oneShotActionShell(cfg.onLongPress)}
+}
+run_${side}_double() {
+    ${oneShotActionShell(cfg.onDoublePress)}
+}
 ''';
   }
 

@@ -1,3 +1,6 @@
+import '../../data/models/trigger_action.dart';
+import '../../data/models/trigger_profile.dart';
+
 abstract class TriggerEvent {
   const TriggerEvent();
 }
@@ -10,26 +13,25 @@ class TriggerResetRequested extends TriggerEvent {
   const TriggerResetRequested();
 }
 
-class TriggerLeftEnabledChanged extends TriggerEvent {
+class TriggerSideEnabledChanged extends TriggerEvent {
+  final bool isLeft;
   final bool value;
-  const TriggerLeftEnabledChanged(this.value);
+  const TriggerSideEnabledChanged(this.isLeft, this.value);
 }
 
-class TriggerLeftPositionChanged extends TriggerEvent {
-  final double x;
-  final double y;
-  const TriggerLeftPositionChanged(this.x, this.y);
+class TriggerSideModeChanged extends TriggerEvent {
+  final bool isLeft;
+  final TriggerSideMode mode;
+  const TriggerSideModeChanged(this.isLeft, this.mode);
 }
 
-class TriggerRightEnabledChanged extends TriggerEvent {
-  final bool value;
-  const TriggerRightEnabledChanged(this.value);
-}
-
-class TriggerRightPositionChanged extends TriggerEvent {
-  final double x;
-  final double y;
-  const TriggerRightPositionChanged(this.x, this.y);
+/// Binds [action] to one slot (direct, tap, long-press or double-press)
+/// on one side.
+class TriggerActionSet extends TriggerEvent {
+  final bool isLeft;
+  final TriggerSlot slot;
+  final TriggerAction action;
+  const TriggerActionSet(this.isLeft, this.slot, this.action);
 }
 
 class TriggerStartOnBootChanged extends TriggerEvent {

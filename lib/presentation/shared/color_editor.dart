@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/design_tokens.dart';
 import 'color_swatch_grid.dart';
 import 'rgb_slider.dart';
 
-/// Full RGB + brightness editor: three channel sliders, a brightness
-/// slider and a preset swatch grid. Shared by every trigger that can
-/// drive the LED's raw colour mode (charging always; full charge,
-/// notification and low battery when their custom-colour toggle is on).
+/// Full RGB + brightness editor: a live colour preview, three channel
+/// sliders, a brightness slider and a preset swatch grid. Shared by every
+/// trigger that can drive the LED's raw colour mode (charging always;
+/// full charge, notification and low battery when their custom-colour
+/// toggle is on).
 class ColorEditor extends StatelessWidget {
   final int r;
   final int g;
@@ -32,19 +34,53 @@ class ColorEditor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final color = Color.fromARGB(255, r, g, b);
+    final hex = '#${r.toRadixString(16).padLeft(2, '0')}'
+            '${g.toRadixString(16).padLeft(2, '0')}'
+            '${b.toRadixString(16).padLeft(2, '0')}'
+        .toUpperCase();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        RgbSlider(label: 'R', value: r, trackColor: AppColors.neonRed, onChanged: onRChanged),
-        RgbSlider(label: 'G', value: g, trackColor: AppColors.neonGreen, onChanged: onGChanged),
-        RgbSlider(label: 'B', value: b, trackColor: AppColors.neonBlue, onChanged: onBChanged),
-        const SizedBox(height: 4),
+        AnimatedContainer(
+          duration: Motion.standard,
+          height: 56,
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: brightness / 255),
+            borderRadius: BorderRadius.circular(Radii.sm),
+            boxShadow: [
+              BoxShadow(
+                color: color.withValues(alpha: 0.35 * (brightness / 255)),
+                blurRadius: 20,
+                spreadRadius: -4,
+              ),
+            ],
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            hex,
+            style: TextStyle(
+              fontFeatures: const [FontFeature.tabularFigures()],
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1,
+              color: ThemeData.estimateBrightnessForColor(color) ==
+                      Brightness.dark
+                  ? Colors.white
+                  : Colors.black,
+            ),
+          ),
+        ),
+        const SizedBox(height: Spacing.lg),
+        RgbSlider(label: 'R', value: r, trackColor: LedSpectrum.red, onChanged: onRChanged),
+        RgbSlider(label: 'G', value: g, trackColor: LedSpectrum.green, onChanged: onGChanged),
+        RgbSlider(label: 'B', value: b, trackColor: LedSpectrum.blue, onChanged: onBChanged),
+        const SizedBox(height: Spacing.xs),
         Row(
           children: [
-            const Text('Brightness',
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+            Text('Brightness',
+                style: TextStyle(color: c.textSecondary, fontSize: 13)),
             Expanded(
               child: Slider(
                 value: brightness.toDouble(),
@@ -62,10 +98,9 @@ class ColorEditor extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 8),
-        const Text('Presets',
-            style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
-        const SizedBox(height: 10),
+        const SizedBox(height: Spacing.sm),
+        Text('Presets', style: TextStyle(color: c.textMuted, fontSize: 12.5)),
+        const SizedBox(height: Spacing.md),
         ColorSwatchGrid(
           current: color,
           onPicked: (c) => _onSwatchPicked(c),

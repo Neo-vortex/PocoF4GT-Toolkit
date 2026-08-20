@@ -1,6 +1,18 @@
 import 'package:equatable/equatable.dart';
 
-enum TriggerLastEvent { none, leftDown, leftUp, rightDown, rightUp }
+enum TriggerLastEvent {
+  none,
+  leftDown,
+  leftUp,
+  leftTap,
+  leftLong,
+  leftDouble,
+  rightDown,
+  rightUp,
+  rightTap,
+  rightLong,
+  rightDouble,
+}
 
 TriggerLastEvent _parseLastEvent(String raw) {
   switch (raw.trim()) {
@@ -8,10 +20,22 @@ TriggerLastEvent _parseLastEvent(String raw) {
       return TriggerLastEvent.leftDown;
     case 'left_up':
       return TriggerLastEvent.leftUp;
+    case 'left_tap':
+      return TriggerLastEvent.leftTap;
+    case 'left_long':
+      return TriggerLastEvent.leftLong;
+    case 'left_double':
+      return TriggerLastEvent.leftDouble;
     case 'right_down':
       return TriggerLastEvent.rightDown;
     case 'right_up':
       return TriggerLastEvent.rightUp;
+    case 'right_tap':
+      return TriggerLastEvent.rightTap;
+    case 'right_long':
+      return TriggerLastEvent.rightLong;
+    case 'right_double':
+      return TriggerLastEvent.rightDouble;
     default:
       return TriggerLastEvent.none;
   }
@@ -37,7 +61,7 @@ class TriggerDaemonStatus extends Equatable {
   static const stopped = TriggerDaemonStatus(running: false);
 
   /// Parses a line like:
-  /// `TS=14:32:10 STATE=watching DEV=/dev/input/event5 LAST=left_down`
+  /// `TS=14:32:10 STATE=watching DEV=/dev/input/event5 LAST=left_tap`
   /// or the error form `TS=14:32:10 STATE=error MSG=xm_gamekey_not_found`.
   factory TriggerDaemonStatus.parse(String line, {required bool running}) {
     final fields = <String, String>{};
